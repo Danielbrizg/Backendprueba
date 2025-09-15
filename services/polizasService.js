@@ -30,9 +30,14 @@ async function updatePoliza(numeroPoliza, changes) {
 
 async function deletePoliza(numeroPoliza) {
   const coll = db.getCollection(collectionName);
-  const result = await coll.findOneAndDelete({ numeroPoliza });
-  if (!result) return null;
-  return result.value || null;
+  // Encontrar documento antes de borrarlo para poder devolverlo
+  const existing = await coll.findOne({ numeroPoliza });
+  if (!existing) return null;
+  const del = await coll.deleteOne({ numeroPoliza });
+  if (del.deletedCount && del.deletedCount > 0) {
+    return existing;
+  }
+  return null;
 }
 
 async function count() {
